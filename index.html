@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👑 نظام الـ 90 يوماً الأسطوري v7.0 - WAEL</title>
+    <style>
+        :root {
+            --bg-dark: #060913;
+            --card-bg: #0d1527;
+            --gold: #ffb703;
+            --neon-blue: #00d2ff;
+            --neon-green: #39ff14;
+            --text-main: #ffffff;
+            --text-gray: #a0aec0;
+            --danger: #ef4444;
+            --purple: #8a2be2;
+            --tab-inactive: #131e36;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 10px;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #070c18, #0f1a34);
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 30px rgba(255, 183, 3, 0.2);
+            border-radius: 16px;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .main-header {
+            text-align: center;
+            border-bottom: 2px solid rgba(255, 183, 3, 0.3);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .main-header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(255, 183, 3, 0.4);
+        }
+
+        .status-box {
+            background: rgba(0, 0, 0, 0.4);
+            border-right: 4px solid var(--neon-blue);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .day-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111a2e;
+            padding: 8px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid #1e2e4a;
+        }
+
+        .day-btn {
+            background: var(--neon-blue);
+            color: #000;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            background: #111a2e;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #1e2e4a;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--gold);
+        }
+
+        .xp-bar-bg {
+            background: #1e293b;
+            height: 14px;
+            border-radius: 7px;
+            overflow: hidden;
+            border: 1px solid var(--neon-blue);
+            margin-top: 8px;
+        }
+
+        .xp-bar-fill {
+            background: linear-gradient(90deg, var(--neon-blue), var(--gold));
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* شريط التنقل السلس والذكي بين الأقسام */
+        .navigation-tabs {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #1e2e4a;
+        }
+
+        .navigation-tabs::-webkit-scrollbar {
+            height: 4px;
+        }
+        .navigation-tabs::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 10px;
+        }
+
+        .tab-btn {
+            background: var(--tab-inactive);
+            color: var(--text-gray);
+            border: 1px solid #1e2e4a;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: bold;
+            font-size: 13px;
+            flex-grow: 1;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--gold), #d49a00);
+            color: #000;
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(255, 183, 3, 0.3);
+        }
+
+        /* إخفاء وإظهار الأقسام بسلاسة */
+        .section-content {
+            display: none;
+        }
+
+        .section-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-card {
+            background: var(--card-bg);
+            border: 1px solid #1e2e4a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            color: var(--gold);
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 0;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #1e2e4a;
+            padding-bottom: 5px;
+        }
+
+        .schedule-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(3, 7, 18, 0.4);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--neon-blue);
+            transition: 0.2s;
+            font-size: 13px;
+        }
+
+        .schedule-item.checked {
+            border-left-color: var(--neon-green);
+            background: rgba(57, 255, 20, 0.04);
+        }
+
+        .schedule-item.checked span {
+            text-decoration: line-through;
+            color: var(--text-gray);
+        }
+
+        .time-badge {
+            background: #1e293b;
+            color: var(--neon-blue);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 6px;
+        }
+
+        .cb-custom {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--neon-green);
+        }
+
+        .dynamic-box {
+            background: #111a2e;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #1e2e4a;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .water-container {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0, 210, 255, 0.03);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 210, 255, 0.1);
+        }
+
+        .water-drop {
+            font-size: 22px;
+            cursor: pointer;
+            filter: grayscale(100%);
+            transition: 0.2s;
+            text-align: center;
+        }
+
+        .water-drop.active {
+            filter: grayscale(0%);
+            transform: scale(1.1);
+        }
+
+        .work-timer-box {
+            background: linear-gradient(135deg, #16122c, #0d1527);
+            border: 1px solid var(--purple);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .task-creator-box {
+            background: #111a2e;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #1e2e4a;
+            margin-bottom: 12px;
+        }
+
+        .task-input-grid {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .task-input-grid input {
+            background: #060913;
+            border: 1px solid #1e2e4a;
+            color: white;
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .task-add-btn {
+            background: var(--gold);
+            color: black;
+            border: none;
+            padding: 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 12px;
+        }
+
+        .tracker-grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .tracker-grid-inputs input {
+            background: #060913;
+            border: 1px solid #1e2e4a;
+            color: white;
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .history-table th, .history-table td {
+            border: 1px solid #1e2e4a;
+            padding: 5px;
+        }
+
+        .history-table th { background: #16223f; color: var(--gold); }
+
+        .danger-zone {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid var(--danger);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .danger-grid {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .danger-item {
+            background: #1a1111;
+            border: 1px solid var(--danger);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: var(--danger);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        
+        <div class="main-header">
+            <h1>👑 نظام الانضباط والتنشيف الذكي</h1>
+            <div style="font-size: 11px; color: var(--text-gray); margin-top: 4px;" id="quoteDisplay">...</div>
+        </div>
+
+        <div class="status-box">
+            <div class="day-controls">
+                <button class="day-btn" onclick="changeDay(-1)">⬅️ السابق</button>
+                <span style="font-size: 15px; font-weight: bold; color: var(--gold);">اليوم: <span id="currentDayDisplay">1</span> / 90</span>
+                <button class="day-btn" onclick="changeDay(1)">التالي ➡️</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span style="font-size:10px; color:var(--text-gray); display:block;">الستريك 🔥</span>
+                    <span class="stat-val" style="color: var(--neon-green);" id="streakDisplay">0 أيام</span>
+                </div>
+                <div class="stat-card">
+                    <span style="font-size:10px; color:var(--text-gray); display:block;">المستوى 👑</span>
+                    <span class="stat-val" id="levelDisplay">1</span>
+                </div>
+                <div class="stat-card">
+                    <span style="font-size:10px; color:var(--text-gray); display:block;">أحدث ميزان ⚖️</span>
+                    <span class="stat-val" style="color: #ff4500;" id="weightDisplay">0 كجم</span>
+                </div>
+            </div>
+            
+            <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBarFill"></div></div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-top: 4px; color: var(--text-gray);">
+                <span id="phaseDisplay">تحميل التوقعات...</span>
+                <span id="xpTextDisplay">0 / 100</span>
+            </div>
+        </div>
+
+        <div class="navigation-tabs">
+            <button class="tab-btn active" onclick="switchTab('routine-section', this)">📅 المهام والروتين</button>
+            <button class="tab-btn" onclick="switchTab('workout-section', this)">💪 التمارين</button>
+            <button class="tab-btn" onclick="switchTab('food-section', this)">🍳 التغذية والماء</button>
+            <button class="tab-btn" onclick="switchTab('english-section', this)">📚 الإنجليزية</button>
+            <button class="tab-btn" onclick="switchTab('weight-section', this)">📊 الوزن والقياسات</button>
+        </div>
+
+        <div id="routine-section" class="section-content active">
+            <div class="work-timer-box">
+                <div style="font-size: 12px; font-weight: bold; color: var(--gold); margin-bottom: 4px;">💼 مؤقت شفت كاشير شوايتي (12 ساعة)</div>
+                <div id="shiftCountdown" style="font-size: 16px; color: var(--neon-blue); font-family: monospace; margin-bottom: 6px;">الشفت بانتظار التشغيل</div>
+                <button class="timer-btn" id="timerControlBtn" onclick="toggleShiftTimer()" style="background: var(--purple); color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 11px;">تشغيل المؤقت ⏱️</button>
+            </div>
+
+            <div class="section-card">
+                <div class="card-title">📌 المهام اليومية الأساسية</div>
+                <div id="baseTasksContainer"></div>
+            </div>
+
+            <div class="section-card">
+                <div class="card-title">⚔️ المهام المضافة والمخصصة</div>
+                <div class="task-creator-box">
+                    <div class="task-input-grid">
+                        <input type="text" id="customTaskDesc" placeholder="مهمة جديدة..." style="flex-grow: 2;">
+                        <input type="number" id="customTaskXp" placeholder="XP" style="width: 50px;">
+                    </div>
+                    <button class="task-add-btn" onclick="addNewCustomTask()">إضافة للجدول ⚡</button>
+                </div>
+                <div id="customTasksContainer"></div>
+            </div>
+        </div>
+
+        <div id="workout-section" class="section-content">
+            <div class="section-card">
+                <div class="card-title">🏋️ خطة التدريب اليومية المتغيرة</div>
+                <div class="dynamic-box" id="workoutContent">...</div>
+                <div class="schedule-item" id="exCheck">
+                    <div><span class="time-badge">تمرين</span><span>أنهيت كامل الحصة الرياضية وحرقت الدهون بنجاح</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('exCheck', 30, this)">
+                </div>
+            </div>
+        </div>
+
+        <div id="food-section" class="section-content">
+            <div class="section-card">
+                <div class="card-title">🍏 وجبات التنشيف الذكية المتغيرة</div>
+                <div class="dynamic-box" id="foodContent">...</div>
+                
+                <div style="font-size: 12px; color: var(--gold); font-weight: bold; margin-bottom: 6px;">💧 جدول شرب الماء وتوزيع الهيدريشن:</div>
+                <div class="water-container">
+                    <span class="water-drop" id="drop1" onclick="drinkWater(1)">💧<br><span style="font-size:8px;color:var(--text-gray)">الاستيقاظ</span></span>
+                    <span class="water-drop" id="drop2" onclick="drinkWater(2)">💧<br><span style="font-size:8px;color:var(--text-gray)">قبل الوجبات</span></span>
+                    <span class="water-drop" id="drop3" onclick="drinkWater(3)">💧<br><span style="font-size:8px;color:var(--text-gray)">بعد التمرين</span></span>
+                    <span class="water-drop" id="drop4" onclick="drinkWater(4)">💧<br><span style="font-size:8px;color:var(--text-gray)">قبل النوم</span></span>
+                </div>
+                <div style="margin-bottom: 12px;"></div>
+
+                <div class="schedule-item" id="foodCheck">
+                    <div><span class="time-badge">تغذية</span><span>التزمت بوجبات اليوم وابتعدت عن المقليات والممنوعات</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('foodCheck', 20, this)">
+                </div>
+            </div>
+        </div>
+
+        <div id="english-section" class="section-content">
+            <div class="section-card">
+                <div class="card-title">📚 خطة تطوير اللغة والاستماع اليومي</div>
+                <div class="dynamic-box" id="englishContent">...</div>
+                <div class="schedule-item" id="eduCheck">
+                    <div><span class="time-badge">تعليم</span><span>حفظت الكلمات واستمعت للمقاطع التعليمية بالكامل</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('eduCheck', 25, this)">
+                </div>
+            </div>
+        </div>
+
+        <div id="weight-section" class="section-content">
+            <div class="section-card">
+                <div class="card-title">⚖️ رصد وتعديل الميزان والمقاسات</div>
+                <div class="tracker-grid-inputs">
+                    <input type="number" step="0.1" id="wInput" placeholder="الوزن كجم">
+                    <input type="number" step="0.1" id="mInput" placeholder="المقاس إنش">
+                    <input type="text" id="nInput" placeholder="دهون أو ملاحظة">
+                </div>
+                <button onclick="addNewWeightLog()" style="width:100%; padding:8px; background:var(--neon-green); border:none; font-weight:bold; border-radius:6px; cursor:pointer; font-size:12px;">حفظ وتأمين القياس الحالي 💾</button>
+                
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>اليوم</th>
+                            <th>الوزن</th>
+                            <th>المقاس</th>
+                            <th>ملاحظات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="weightHistoryBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-card" style="background: linear-gradient(145deg, #0d1527, #1b1335); border-color: var(--purple); margin-top: 10px;">
+            <div style="font-size: 13px; font-weight: bold; color: #b388ff; margin-bottom: 8px;">🛒 متجر مكافآت الالتزام (استبدل نقاطك بالترفيه)</div>
+            <div style="display: flex; gap: 8px;">
+                <button onclick="buyItem(250, 'وجبة غش فري مشروعة!')" style="flex:1; background:var(--purple); color:white; border:none; padding:6px; border-radius:4px; font-size:11px; cursor:pointer; font-weight:bold;">🍔 وجبة فري (250 XP)</button>
+                <button onclick="buyItem(80, 'ساعة قيمنق وترفيه ومستحقة!')" style="flex:1; background:var(--purple); color:white; border:none; padding:6px; border-radius:4px; font-size:11px; cursor:pointer; font-weight:bold;">🎮 ساعة ترفيه (80 XP)</button>
+            </div>
+        </div>
+
+        <div class="danger-zone">
+            <span style="font-weight: bold; color: var(--danger); font-size: 13px;">🛑 رادار كشف التخبيص والممنوعات</span>
+            <div class="danger-grid">
+                <div class="danger-item">مشروبات غازية وسكر</div>
+                <div class="danger-item">مقليات وأكل عشوائي</div>
+                <div class="danger-item">تفويت التمرين أو السهر</div>
+            </div>
+            <button onclick="triggerInfraction()" style="background: transparent; border: 1px solid var(--danger); color: var(--danger); padding: 6px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px; width: 100%; font-size: 11px;">
+                ⚠️ بلّغ عن مخالفة (-30 XP وتصفير الـ Streak فوراً)
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const quotes = [
+            `"الاستيقاظ في الـ 05:00 صباحاً يمنحك خطوتين للأمام قبل أن يستيقظ العالم."`,
+            `"الألم مؤقت، لكن ندم التراجع يستمر للأبد. اضغط على نفسك اليوم يا وائل!"`,
+            `"الوحوش لا تبحث عن الأعذار، شفت المطعم شاق والمدرسة شاقة؟ هنا تُصنع العقلية الحديدية."`,
+            `"السر هو الاستمرار كل يوم! الـ 90 يوماً القادمة ستغير هويتك بالكامل."`
+        ];
+
+        const workoutCycle = [
+            `<strong>🏋️ قوة وتحمل الجسم الكلي (3 جولات):</strong><br>• 20 تكرار سكوات عميق (أرجل)<br>• 15 تكرار تمارين ضغط (Push-ups)<br>• 20 تكرار ماونتن كلامبر لحرق الدهون<br>• 30 ثانية بلانك ثبات مستمر لجدار البطن`,
+            `<strong> Cardio & HIIT الـ 35 دقيقة الأسطورية:</strong><br>• 45 ثانية نط حبل سريع وحاد لحرق السعرات<br>• 30 ثانية راحة وتنفس عميق<br>• كرر النط والراحة لـ 8 جولات كاملة ومتتالية<br>• تمارين لانجز (Lunges): 15 تكرار لكل رجل`,
+            `<strong>🔥 تفجير ونحت عضلات البطن (3 جولات):</strong><br>• 20 تكرار كرنشز (Crunches) لشد البطن العلوي<br>• 20 تكرار بايسكل كرنشز للنواحي الجانبية للخصر<br>• 15 تكرار رفع رجلين (Leg Raises) للبطن السفلي`
+        ];
+
+        const foodCycle = [
+            `<strong>🍳 الفطور (الخيار A):</strong> 3 بيضات مسلوقة + توست أسمر + خضار<br><strong>🍎 السناك:</strong> تفاحة كاملة أو موزة + مكسرات<br><strong>🍗 الغداء:</strong> دجاج مشوي + رز أبيض مسلوق + سلطة<br><strong>🥛 العشاء:</strong> زبادي يوناني عالي البروتين`,
+            `<strong>🍳 الفطور (الخيار B):</strong> شوفان بالحليب خفيف السعرات + موزة<br><strong>🍎 السناك:</strong> زبادي يوناني طبيعي بدون سكر<br><strong>🥩 الغداء:</strong> لحم مفروم مشوي قليل الدسم + رز بني<br><strong>🥛 العشاء:</strong> علبة تونة مصفاة من الزيت + خبز أسمر + خيار`,
+            `<strong>🍳 الفطور (الخيار C):</strong> زبادي يوناني فاخر + قطع فواكه متنوعة<br><strong>🍎 السناك:</strong> بروتين بار سريع ومغذي للشفت<br><strong>🐟 الغداء:</strong> سمك مشوي في الفرن + بطاطس مشوية وسلطة<br><strong>🥛 العشاء:</strong> بيض مسلوق دافئ + خضار ورقية`
+        ];
+
+        const englishCycle = [
+            `<strong>🔤 الكلمات والجمل:</strong><br>• حفظ 5 كلمات جديدة تماماً واكتبها في الملاحظات.<br>• تركيب 5 جمل أسطورية على تلك الكلمات.<br>• استماع 10 دقائق كاملة لبودكاست إنجليزي في البريك.`,
+            `<strong>🎧 الاستماع الحاد والمحادثة:</strong><br>• استمع لـ 15 دقيقة لمقطع إنجليزي في تطبيق (Cake).<br>• تحدث مع نفسك بالإنجليزية لمدة 5 دقائق كاملة بدون توقف.<br>• مراجعة الكلمات السابقة للتأكيد على الثبات.`,
+            `<strong>📚 تطبيقات الدعم السريع:</strong><br>• إنهاء 3 دروس تفاعلية في تطبيق (Duolingo).<br>• قراءة جملتين بخصوص إدارة المحاسبة المالية بالإنجليزية.`
+        ];
+
+        let day = parseInt(localStorage.getItem('w_v7_day')) || 1;
+        let level = parseInt(localStorage.getItem('w_v7_lvl')) || 1;
+        let xp = parseInt(localStorage.getItem('w_v7_xp')) || 0;
+        let streak = parseInt(localStorage.getItem('w_v7_streak')) || 0;
+        let waterLitres = parseInt(localStorage.getItem('w_v7_water')) || 0;
+        
+        let customTasks = JSON.parse(localStorage.getItem('w_v7_custom_tasks')) || [];
+        let weightHistory = JSON.parse(localStorage.getItem('w_v7_weight_history')) || [];
+        
+        const maxXP = 100;
+        let timerInterval = null;
+        let isTimerRunning = false;
+
+        document.getElementById('currentDayDisplay').innerText = day;
+        document.getElementById('levelDisplay').innerText = level;
+        
+        updateDynamicContent();
+        updateUI();
+        updateWaterUI();
+        renderCustomTasks();
+        renderWeightHistory();
+
+        // وظيفة التنقل السلس بين التبويبات (Tabs)
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.section-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        function changeDay(direction) {
+            day += direction;
+            if (day < 1) day = 1;
+            if (day > 90) day = 90;
+            if (direction === 1) streak++;
+            
+            waterLitres = 0; 
+            localStorage.setItem('w_v7_water', waterLitres);
+            updateWaterUI();
+
+            localStorage.setItem('w_v7_day', day);
+            localStorage.setItem('w_v7_streak', streak);
+            document.getElementById('currentDayDisplay').innerText = day;
+            
+            document.querySelectorAll('.cb-custom').forEach(cb => {
+                cb.checked = false;
+                let item = cb.closest('.schedule-item'); 
+                if(item) item.classList.remove('checked');
+            });
+
+            customTasks.forEach(t => t.checked = false);
+            localStorage.setItem('w_v7_custom_tasks', JSON.stringify(customTasks));
+            renderCustomTasks();
+
+            if(isTimerRunning) toggleShiftTimer();
+
+            updateDynamicContent();
+            updateUI();
+        }
+
+        function updateDynamicContent() {
+            let resultExpectation = "التوقعات: نزول 4-7 كيلو وبداية طاقة واضحة ⚡";
+            if (day > 30 && day <= 60) resultExpectation = "التوقعات: نزول 8-13 كيلو وبروز عضلات البطن 🔥";
+            if (day > 60) resultExpectation = "التوقعات: جسم رياضي متكامل والسكس باك واضحة 👑";
+            document.getElementById('phaseDisplay').innerText = resultExpectation;
+
+            let workoutIndex = (day - 1) % workoutCycle.length;
+            let foodIndex = (day - 1) % foodCycle.length;
+            let englishIndex = (day - 1) % englishCycle.length;
+            let quoteIndex = (day - 1) % quotes.length;
+
+            document.getElementById('workoutContent').innerHTML = workoutCycle[workoutIndex];
+            document.getElementById('foodContent').innerHTML = foodCycle[foodIndex];
+            document.getElementById('englishContent').innerHTML = englishCycle[englishIndex];
+            document.getElementById('quoteDisplay').innerText = quotes[quoteIndex];
+
+            document.getElementById('baseTasksContainer').innerHTML = `
+                <div class="schedule-item" id="sch1">
+                    <div><span class="time-badge">05:00</span><span>الصحوة الفورية + كوبين ماء دافئ والنهوض 🌅</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('sch1', 10, this)">
+                </div>
+                <div class="schedule-item" id="sch2">
+                    <div><span class="time-badge">05:05</span><span>التدريب الحاد ونط الحبل الحارق للدهون 🏃‍♂️</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('sch2', 15, this)">
+                </div>
+                <div class="schedule-item" id="sch3">
+                    <div><span class="time-badge">06:30</span><span>المدرسة وبناء التركيز الحاد والمذاكرة 🎒</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('sch3', 15, this)">
+                </div>
+                <div class="schedule-item" id="sch4">
+                    <div><span class="time-badge">13:00</span><span>بدء شفت كاشير شوايتي وضبط الحسابات بدقة 💼</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('sch4', 25, this)">
+                </div>
+                <div class="schedule-item" id="sch5">
+                    <div><span class="time-badge">البريك</span><span>مشي 45 دقيقة مع استماع إنجليزي مكثف 🎧</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('sch5', 20, this)">
+                </div>
+                <div class="schedule-item" id="sch6">
+                    <div><span class="time-badge">21:30</span><span>إغلاق الجوال والنوم المبكر العميق والمستقر 🛌</span></div>
+                    <input type="checkbox" class="cb-custom" onchange="toggleItem('sch6', 10, this)">
+                </div>
+            `;
+        }
+
+        function toggleItem(id, xpReward, cb) {
+            let item = document.getElementById(id);
+            if (cb.checked) {
+                if(item) item.classList.add('checked');
+                modifyXP(xpReward);
+            } else {
+                if(item) item.classList.remove('checked');
+                modifyXP(-xpReward);
+            }
+        }
+
+        function toggleShiftTimer() {
+            let btn = document.getElementById('timerControlBtn');
+            let display = document.getElementById('shiftCountdown');
+
+            if (!isTimerRunning) {
+                isTimerRunning = true;
+                btn.innerText = "تعليق المؤقت ⏸️";
+                btn.style.background = 'var(--danger)';
+                let totalSeconds = 12 * 60 * 60; 
+
+                timerInterval = setInterval(() => {
+                    if (totalSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        display.innerText = "تقفيل الكاشير بنجاح! 👑";
+                        modifyXP(30); 
+                        isTimerRunning = false;
+                        btn.innerText = "تشغيل المؤقت ⏱️";
+                        btn.style.background = 'var(--purple)';
+                        return;
+                    }
+                    totalSeconds--;
+                    let hours = Math.floor(totalSeconds / 3600);
+                    let minutes = Math.floor((totalSeconds % 3600) / 60);
+                    let seconds = totalSeconds % 60;
+                    display.innerText = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }, 1000);
+            } else {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                btn.innerText = "استئناف المؤقت ⏱️";
+                btn.style.background = 'var(--purple)';
+                display.innerText = "المؤقت معلق";
+            }
+        }
+
+        function addNewCustomTask() {
+            let descInput = document.getElementById('customTaskDesc');
+            let xpInput = document.getElementById('customTaskXp');
+            let desc = descInput.value.trim();
+            let xpReward = parseInt(xpInput.value);
+
+            if (desc && xpReward) {
+                let newTask = { id: 'cTask_' + Date.now(), desc: desc, xp: xpReward, checked: false };
+                customTasks.push(newTask);
+                localStorage.setItem('w_v7_custom_tasks', JSON.stringify(customTasks));
+                renderCustomTasks();
+                descInput.value = ''; xpInput.value = '';
+            }
+        }
+
+        function toggleCustomItem(id, xpReward, cb) {
+            let idx = customTasks.findIndex(t => t.id === id);
+            if(idx > -1) {
+                customTasks[idx].checked = cb.checked;
+                localStorage.setItem('w_v7_custom_tasks', JSON.stringify(customTasks));
+                let element = document.getElementById(id);
+                if (cb.checked) {
+                    if(element) element.classList.add('checked');
+                    modifyXP(xpReward);
+                } else {
+                    if(element) element.classList.remove('checked');
+                    modifyXP(-xpReward);
+                }
+            }
+        }
+
+        function deleteCustomTask(id) {
+            let idx = customTasks.findIndex(t => t.id === id);
+            if(idx > -1) {
+                if(customTasks[idx].checked) modifyXP(-customTasks[idx].xp);
+                customTasks.splice(idx, 1);
+                localStorage.setItem('w_v7_custom_tasks', JSON.stringify(customTasks));
+                renderCustomTasks();
+            }
+        }
+
+        function renderCustomTasks() {
+            let container = document.getElementById('customTasksContainer');
+            container.innerHTML = '';
+            if(customTasks.length === 0) {
+                container.innerHTML = `<p style="font-size:11px; color:var(--text-gray); text-align:center;">لا توجد مهام إضافية.</p>`;
+                return;
+            }
+            customTasks.forEach(task => {
+                let div = document.createElement('div');
+                div.className = `schedule-item ${task.checked ? 'checked' : ''}`;
+                div.id = task.id;
+                div.innerHTML = `
+                    <div>
+                        <button onclick="deleteCustomTask('${task.id}')" style="background:transparent; border:none; color:var(--danger); cursor:pointer;">🗑️</button>
+                        <span class="time-badge">+${task.xp} XP</span>
+                        <span>${task.desc}</span>
+                    </div>
+                    <input type="checkbox" class="cb-custom" ${task.checked ? 'checked' : ''} onchange="toggleCustomItem('${task.id}', ${task.xp}, this)">
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function addNewWeightLog() {
+            let wVal = document.getElementById('wInput').value;
+            let mVal = document.getElementById('mInput').value;
+            let nVal = document.getElementById('nInput').value || "لا يوجد";
+
+            if (wVal && mVal) {
+                let newLog = { dayLog: day, weight: wVal, measure: mVal, note: nVal };
+                weightHistory.push(newLog);
+                localStorage.setItem('w_v7_weight_history', JSON.stringify(weightHistory));
+                renderWeightHistory();
+                updateUI();
+                document.getElementById('wInput').value = '';
+                document.getElementById('mInput').value = '';
+                document.getElementById('nInput').value = '';
+            }
+        }
+
+        function renderWeightHistory() {
+            let tbody = document.getElementById('weightHistoryBody');
+            tbody.innerHTML = '';
+            if (weightHistory.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="color:var(--text-gray)">لا توجد سجلات.</td></tr>`;
+                return;
+            }
+            let sortedHistory = [...weightHistory].reverse();
+            sortedHistory.forEach(log => {
+                let tr = document.createElement('tr');
+                tr.innerHTML = `<td>يوم ${log.dayLog}</td><td style="color:var(--gold); font-weight:bold;">${log.weight} كجم</td><td>${log.measure} إنش</td><td>${log.note}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function drinkWater(stage) {
+            if (stage === waterLitres + 1) {
+                waterLitres = stage;
+                localStorage.setItem('w_v7_water', waterLitres);
+                updateWaterUI();
+                modifyXP(5); 
+            }
+        }
+
+        function updateWaterUI() {
+            for (let i = 1; i <= 4; i++) {
+                let drop = document.getElementById('drop' + i);
+                if(drop) {
+                    if (i <= waterLitres) drop.classList.add('active');
+                    else drop.classList.remove('active');
+                }
+            }
+        }
+
+        function triggerInfraction() {
+            streak = 0; modifyXP(-30);
+            localStorage.setItem('w_v7_streak', streak);
+            updateUI();
+            alert("🛑 رادار الغرامات: تم تصفير الـ Streak وخصم 30 XP! عُد لالتزامك فوراً!");
+        }
+
+        function buyItem(cost, itemName) {
+            let totalXpAvailable = (level - 1) * maxXP + xp;
+            if (totalXpAvailable >= cost) {
+                if (xp >= cost) xp -= cost;
+                else {
+                    let reminder = cost - xp;
+                    let levelsToDeduct = Math.ceil(reminder / maxXP);
+                    level -= levelsToDeduct;
+                    xp = (levelsToDeduct * maxXP) - reminder;
+                }
+                localStorage.setItem('w_v7_lvl', level);
+                localStorage.setItem('w_v7_xp', xp);
+                updateUI();
+                alert(`🛒 تم شراء: [ ${itemName} ] بنجاح!`);
+            } else {
+                alert(`❌ نقاطك غير كافية!`);
+            }
+        }
+
+        function modifyXP(amount) {
+            xp += amount;
+            while (xp >= maxXP) { xp -= maxXP; level++; }
+            while (xp < 0) { if (level > 1) { level--; xp += maxXP; } else { xp = 0; } }
+            document.getElementById('levelDisplay').innerText = level;
+            localStorage.setItem('w_v7_lvl', level);
+            localStorage.setItem('w_v7_xp', xp);
+            updateUI();
+        }
+
+        function updateUI() {
+            let pct = (xp / maxXP) * 100;
+            document.getElementById('xpBarFill').style.width = pct + '%';
+            document.getElementById('xpTextDisplay').innerText = xp + ' / ' + maxXP;
+            document.getElementById('streakDisplay').innerText = streak + " أيام";
+            if (weightHistory.length > 0) {
+                document.getElementById('weightDisplay').innerText = weightHistory[weightHistory.length - 1].weight + " كجم";
+            } else {
+                document.getElementById('weightDisplay').innerText = "0 كجم";
+            }
+        }
+    </script>
+</body>
+</html>
